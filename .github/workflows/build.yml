@@ -34,7 +34,7 @@ jobs:
           sudo apt-get clean
           sudo rm -rf /var/lib/apt/lists/*
           mkdir -p ~/bin
-          git clone --depth=1 https://gerrit.https://googlesource.com ~/git-repo && sudo cp ~/git-repo/repo /usr/local/bin/repo && sudo chmod +x /usr/local/bin/repo
+          git clone --depth=1 https://gerrit.googlesource.com ~/git-repo && sudo cp ~/git-repo/repo /usr/local/bin/repo && sudo chmod +x /usr/local/bin/repo
           echo "$HOME/bin" >> $GITHUB_PATH
           git config --global user.name "InsanityOS Builder"
           git config --global user.email "builder@insanityos.local"
