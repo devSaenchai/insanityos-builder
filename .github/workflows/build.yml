@@ -34,7 +34,7 @@ jobs:
           sudo apt-get clean
           sudo rm -rf /var/lib/apt/lists/*
           mkdir -p ~/bin
-          curl -s "https://https://googleapis.com/git-repo-downloads/repo" > ~/bin/repo
+          curl -s "https://googleapis.com/git-repo-downloads/repo" > ~/bin/repo
           chmod a+x ~/bin/repo
           echo "$HOME/bin" >> $GITHUB_PATH
           git config --global user.name "InsanityOS Builder"
