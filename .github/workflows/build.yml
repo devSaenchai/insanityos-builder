@@ -39,11 +39,11 @@ jobs:
       - name: Initialize & Shallow Sync Source (17.0)
         run: |
           set -e
-          git clone --depth=1 "https://gerrit.googlesource.com/git-repo" ~/git-repo
+          git clone "https://gerrit.googlesource.com/git-repo" ~/git-repo
           mkdir -p ~/rom/.repo/local_manifests
           cp manifests/alioth.xml ~/rom/.repo/local_manifests/alioth.xml
           cd ~/rom
-          python3 ~/git-repo/repo init -u "https://github.com/crdroidandroid/android.git" -b 17.0 --depth=1 --git-lfs
+          python3 ~/git-repo/repo init -u "https://github.com/crdroidandroid/android.git" -b 17.0 --depth=1 --git-lfs --repo-rev=stable --no-repo-verify
           python3 ~/git-repo/repo sync -c --no-clone-bundle --no-tags --optimized-fetch --prune --force-sync -j8
 
       - name: Apply InsanityOS Rebrand & Generate Release Keys
