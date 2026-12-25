@@ -35,7 +35,6 @@ jobs:
           sudo rm -rf /var/lib/apt/lists/*
           mkdir -p ~/bin
           sudo apt-get install -y repo
-          chmod a+x ~/bin/repo
           echo "$HOME/bin" >> $GITHUB_PATH
           git config --global user.name "InsanityOS Builder"
           git config --global user.email "builder@insanityos.local"
