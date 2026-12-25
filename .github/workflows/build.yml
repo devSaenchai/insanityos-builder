@@ -45,9 +45,8 @@ jobs:
           mkdir -p ~/rom/.repo/local_manifests
           cp manifests/alioth.xml ~/rom/.repo/local_manifests/alioth.xml
           cd ~/rom
-          git clone --depth=1 https://googlesource.com ~/git-repo && sudo cp ~/git-repo/repo /usr/local/bin/repo && sudo chmod +x /usr/local/bin/repo
-          repo init -u "https://github.com/crdroidandroid/android.git" -b 17.0 --depth=1 --git-lfs
-          repo sync -c --no-clone-bundle --no-tags --optimized-fetch --prune --force-sync -j8
+          python3 /usr/local/bin/repo init -u "https://github.com/crdroidandroid/android.git" -b 17.0 --depth=1 --git-lfs
+          python3 /usr/local/bin/repo sync -c --no-clone-bundle --no-tags --optimized-fetch --prune --force-sync -j8
 
       - name: Apply InsanityOS Rebrand & Generate Release Keys
         run: |
