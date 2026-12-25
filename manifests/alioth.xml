@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <project path="device/xiaomi/alioth" name="crdroidandroid/android_device_xiaomi_alioth" remote="github" revision="17.0" />
+  <project path="device/xiaomi/sm8250-common" name="crdroidandroid/android_device_xiaomi_sm8250-common" remote="github" revision="17.0-alioth" />
+  <project path="kernel/xiaomi/sm8250" name="crdroidandroid/android_kernel_xiaomi_sm8250" remote="github" revision="17.0-alioth" />
+  <project path="hardware/xiaomi" name="crdroidandroid/android_hardware_xiaomi" remote="github" revision="17.0" />
+  <project path="vendor/xiaomi/alioth" name="TheMuppets/proprietary_vendor_xiaomi_alioth" remote="github" revision="lineage-24.0" />
+  <project path="vendor/xiaomi/sm8250-common" name="TheMuppets/proprietary_vendor_xiaomi_sm8250-common" remote="github" revision="lineage-24.0" />
+</manifest>

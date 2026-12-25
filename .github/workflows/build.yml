@@ -1,0 +1,88 @@
+name: Build InsanityOS 17.0 (alioth)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+
+    steps:
+      - name: Maximize Build Space & Add 24GB Swap (OOM Protection)
+        uses: easimon/maximize-build-space@master
+        with:
+          root-reserve-mb: 4096
+          swap-size-mb: 24576
+          remove-dotnet: 'true'
+          remove-android: 'true'
+          remove-haskell: 'true'
+          remove-codeql: 'true'
+          remove-docker-images: 'true'
+
+      - name: Checkout Builder Repo
+        uses: actions/checkout@v4
+
+      - name: Install Android Build Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential ccache curl flex g++-multilib gcc-multilib \
+            git git-lfs gnupg gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev \
+            liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils \
+            lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python-is-python3
+          mkdir -p ~/bin
+          curl -s "https://https://googleapis.com/git-repo-downloads/repo" > ~/bin/repo
+          chmod a+x ~/bin/repo
+          echo "$HOME/bin" >> $GITHUB_PATH
+          git config --global user.name "InsanityOS Builder"
+          git config --global user.email "builder@insanityos.local"
+          git config --global color.ui false
+
+      - name: Initialize & Shallow Sync Source (17.0)
+        run: |
+          mkdir -p ~/rom/.repo/local_manifests
+          cp manifests/alioth.xml ~/rom/.repo/local_manifests/alioth.xml
+          cd ~/rom
+          repo init -u "https://github.com/crdroidandroid/android.git" -b 17.0 --depth=1 --git-lfs
+          repo sync -c --no-clone-bundle --no-tags --optimized-fetch --prune --force-sync -j8
+
+      - name: Apply InsanityOS Rebrand & Generate Release Keys
+        run: |
+          cd ~/rom
+          bash "$GITHUB_WORKSPACE/scripts/rebrand.sh"
+          mkdir -p ~/.android-certs
+          for cert in releasekey platform shared media networkstack sdk_sandbox bluetooth; do
+            openssl req -x509 -nodes -newkey rsa:4096 -days 3650 \
+              -subj "/CN=InsanityOS/" \
+              -keyout ~/.android-certs/${cert}.pem \
+              -out ~/.android-certs/${cert}.x509.pem
+            openssl pkcs8 -topk8 -inform PEM -outform DER -nocrypt \
+              -in ~/.android-certs/${cert}.pem -out ~/.android-certs/${cert}.pk8
+          done
+
+      - name: Purge .repo to Free 50GB Disk Before Compile
+        run: |
+          cd ~/rom
+          rm -rf .repo
+          df -h
+
+      - name: Compile InsanityOS 17.0 (OOM-Safe)
+        run: |
+          cd ~/rom
+          export USE_CCACHE=0
+          export WITH_GMS=false
+          export _JAVA_OPTIONS="-Xmx10g"
+          source build/envsetup.sh
+          lunch lineage_alioth-userdebug
+          mka bacon -j4
+
+      - name: Publish ROM ZIP to GitHub Releases
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ZIP_FILE=$(ls ~/rom/out/target/product/alioth/*alioth*.zip | head -n 1)
+          echo "Built: $ZIP_FILE"
+          gh release create "v17.0-$(date +%Y%m%d-%H%M)" "$ZIP_FILE" \
+            --title "InsanityOS 17.0 - Xiaomi Mi 11X (alioth)" \
+            --notes "Android 17 Vanilla build with XiaomiParts thermal profiles & InsanityOS branding."
