@@ -40,7 +40,9 @@ jobs:
         run: |
           set -e
           git clone "https://gerrit.googlesource.com/git-repo" ~/git-repo
+          sudo mkdir -p /mnt/project-objects && sudo chown runner:runner /mnt/project-objects
           mkdir -p ~/rom/.repo/local_manifests
+          ln -s /mnt/project-objects ~/rom/.repo/project-objects
           cp manifests/alioth.xml ~/rom/.repo/local_manifests/alioth.xml
           cd ~/rom
           python3 ~/git-repo/repo init -u "https://github.com/crdroidandroid/android.git" -b 17.0 --depth=1 --git-lfs --repo-url="https://gerrit.googlesource.com/git-repo" --repo-rev=stable --no-repo-verify
@@ -65,7 +67,7 @@ jobs:
         run: |
           set -e
           cd ~/rom
-          rm -rf .repo
+          rm -rf .repo /mnt/project-objects prebuilts/clang/host/darwin-x86 prebuilts/go/darwin-x86 prebuilts/rust/darwin-x86
           df -h
 
       - name: Compile InsanityOS 17.0 (OOM-Safe)
