@@ -11,6 +11,7 @@ jobs:
     steps:
       - name: Clean Unused SDKs & Put 16GB Swap on /mnt
         run: |
+          set -e
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android /opt/hostedtoolcache/CodeQL
           sudo swapoff -a || true
           sudo rm -f /swapfile
@@ -26,30 +27,28 @@ jobs:
 
       - name: Install Android Build Dependencies
         run: |
+          set -e
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends bc bison build-essential curl flex g++-multilib gcc-multilib \
-            git git-lfs gnupg gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev \
-            liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils \
-            lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python-is-python3 ca-certificates
+          sudo apt-get install -y --no-install-recommends bc bison build-essential curl flex g++-multilib gcc-multilib git git-lfs gnupg gperf lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev libssl-dev libxml2 libxml2-utils lzop rsync schedtool xsltproc zip zlib1g-dev python-is-python3 ca-certificates
           sudo apt-get clean
           sudo rm -rf /var/lib/apt/lists/*
-          mkdir -p ~/bin
-          git clone --depth=1 https://gerrit.googlesource.com ~/git-repo && sudo cp ~/git-repo/repo /usr/local/bin/repo && sudo chmod +x /usr/local/bin/repo
-          echo "$HOME/bin" >> $GITHUB_PATH
           git config --global user.name "InsanityOS Builder"
           git config --global user.email "builder@insanityos.local"
           git config --global color.ui false
 
       - name: Initialize & Shallow Sync Source (17.0)
         run: |
+          set -e
+          git clone --depth=1 "https://gerrit.googlesource.com/git-repo" ~/git-repo
           mkdir -p ~/rom/.repo/local_manifests
           cp manifests/alioth.xml ~/rom/.repo/local_manifests/alioth.xml
           cd ~/rom
-          python3 /usr/local/bin/repo init -u "https://github.com/crdroidandroid/android.git" -b 17.0 --depth=1 --git-lfs
-          python3 /usr/local/bin/repo sync -c --no-clone-bundle --no-tags --optimized-fetch --prune --force-sync -j8
+          python3 ~/git-repo/repo init -u "https://github.com/crdroidandroid/android.git" -b 17.0 --depth=1 --git-lfs
+          python3 ~/git-repo/repo sync -c --no-clone-bundle --no-tags --optimized-fetch --prune --force-sync -j8
 
       - name: Apply InsanityOS Rebrand & Generate Release Keys
         run: |
+          set -e
           cd ~/rom
           bash "$GITHUB_WORKSPACE/scripts/rebrand.sh"
           mkdir -p ~/.android-certs
@@ -64,12 +63,14 @@ jobs:
 
       - name: Purge .repo to Free 50GB Disk Before Compile
         run: |
+          set -e
           cd ~/rom
           rm -rf .repo
           df -h
 
       - name: Compile InsanityOS 17.0 (OOM-Safe)
         run: |
+          set -e
           cd ~/rom
           export USE_CCACHE=0
           export WITH_GMS=false
